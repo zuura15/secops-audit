@@ -99,6 +99,17 @@ DEFAULT_CONFIG: dict[str, Any] = {
         ],
         "suid_max_files": 4000,
     },
+    "github_repos": {
+        "owners": [],
+        "scan_authenticated_user": False,
+        "lookback_hours": 48,
+        "max_repos": 100,
+        "max_commits_per_repo": 30,
+        "extra_patterns": [],
+        "ignore_repos": [],
+        "api_url": "https://api.github.com",
+        "timeout": 20,
+    },
     "modules": {},
     "targets": [],
 }

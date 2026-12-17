@@ -38,5 +38,13 @@ sources = [
 [origin_exposure]
 timeout = 5
 
+[github_repos]
+owners = ["example-org"]
+scan_authenticated_user = false
+lookback_hours = 48
+extra_patterns = [
+  { id = "example-marker", pattern = "EXAMPLE-SECRET-MARKER-[A-Z0-9]{8}", severity = "high", description = "Placeholder pattern that does not match a real credential" },
+]
+
 [modules.docker]
 enabled = true

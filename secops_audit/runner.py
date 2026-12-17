@@ -25,6 +25,7 @@ def run_audit(
     now: Optional[datetime] = None,
     verbose: bool = False,
     netprobe: Optional[NetProbe] = None,
+    github: Any = None,
     only: Optional[str] = None,
     skip: Optional[str] = None,
 ) -> dict[str, Any]:
@@ -40,6 +41,7 @@ def run_audit(
         now=moment,
         verbose=verbose,
         netprobe=netprobe,
+        github=github,
     )
     findings: list[Finding] = []
     try:

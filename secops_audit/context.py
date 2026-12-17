@@ -23,6 +23,7 @@ class Context:
         now: Optional[datetime] = None,
         verbose: bool = False,
         netprobe: Optional[NetProbe] = None,
+        github: Any = None,
     ) -> None:
         self.host = host
         self.config = config
@@ -33,4 +34,5 @@ class Context:
         self.now = now or utcnow()
         self.verbose = verbose
         self.netprobe = netprobe or NetProbe()
+        self.github = github
         self.cache: dict[str, Any] = {}

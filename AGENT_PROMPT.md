@@ -22,7 +22,8 @@ The CLI does not download advisories. You do. You write indicators into the JSON
 - Read-only on every audited machine. Do not install packages, change sshd, change firewall rules, restart services, kill containers, or delete files to "fix" a finding.
 - The only writes this CLI makes are the baseline under an explicit `--state-dir` and the report under `--output`. Never pass `/`, `/tmp`, `/var/tmp`, `/dev`, `/proc`, `/sys`, or `/run` as `--state-dir`. A dedicated subdirectory is required.
 - Do not invent hostnames, IP addresses, log paths, or credentials. If the inventory, log paths, origin names, or report destination are unknown, ask once and wait.
-- Do not put real hostnames, addresses, keys, or the live threat-intel file in git. This repository's examples use `example.com` and the documentation ranges `192.0.2.0/24`, `198.51.100.0/24`, and `203.0.113.0/24`.
+- Do not put real hostnames, addresses, keys, tokens, or the live threat-intel file in git. This repository's examples use `example.com`, `example-org`, and the documentation ranges `192.0.2.0/24`, `198.51.100.0/24`, and `203.0.113.0/24`.
+- Never write `GITHUB_TOKEN` into a config file, a report, a commit, or a prompt. The CLI reads it from the environment or from `gh auth`. Reports show at most four characters of a matched secret plus `...[REDACTED]`.
 - Detection signatures only. Do not put exploit procedures, payloads, proof-of-concept commands, or credentials in the threat-intel file, the config, or the morning report.
 - Do not vendor Lynis, LSMS, or Docker Bench into this repo. Do not patch this repo unless the user asks for a product change.
 - On a remote host, `--sudo` may create a short-lived temp script because `sudo` consumes stdin. That is the only remote file besides `--state-dir`. Do not use sudo to mutate the host.
@@ -120,7 +121,20 @@ Rules the matcher enforces:
 
 `examples/threat-intel.example.json` is a shape sample. Its package rule uses `version_below` `0.0.0` so it does not match real OpenSSL. Replace it. Do not commit the file you generate.
 
-## 4. Cross-check other audit tools
+## 4. GitHub repositories, public and private
+
+Ask whether the user wants GitHub included. If they do not, leave `github_repos.owners` empty and `scan_authenticated_user` false. The checks then skip.
+
+If they do:
+
+- Record the GitHub owner or organization logins they name. Use `scan_authenticated_user: true` to include the account that `gh` or `GITHUB_TOKEN` belongs to, which covers that account's private repositories.
+- Tell them to authenticate `gh` or to export `GITHUB_TOKEN` with repository read access. Do not ask them to paste the token into chat if `gh auth status` already works. Do not put the token in the config.
+- Set `lookback_hours` to 48 unless they want a shorter day, such as 24. The CLI stores each repository's visibility and the newest scanned commit SHA under `--state-dir`.
+- The morning audit then flags a private or internal repository that becomes public as a critical or high failure, warns on a brand-new public repository, and scans commit diffs and added filenames for private keys, cloud and API tokens, JWTs, assigned secrets, and `.env` / key files. Optional `extra_patterns` are detection regexes only.
+
+This module only sends GET requests. It does not change repository settings, open pull requests, or delete history. If a secret is reported, the operator revokes and rotates it. You do not print the secret, and you do not use it.
+
+## 5. Cross-check other audit tools
 
 After `--list-checks`, compare this CLI with the current check lists of:
 
@@ -130,7 +144,7 @@ After `--list-checks`, compare this CLI with the current check lists of:
 
 Do not clone those projects into this repo. If a binary is already installed, you may run the mode its own docs describe as non-mutating, and only on a host the user told you to audit. Record gaps in the morning report: checks they raise that this CLI does not, and checks this CLI raises that they do not. Do not treat a gap as a reason to change system state.
 
-## 5. Run the audit
+## 6. Run the audit
 
 From the clone, with the local files you wrote:
 
@@ -157,16 +171,17 @@ Exit codes:
 
 A skipped check is not a pass. The report says why (tool missing, log path unset, no feed).
 
-## 6. Morning report
+## 7. Morning report
 
 Lead with the answer. Use the CLI's own summary and remediation text. Do not invent fixes that require exploit steps.
 
 1. Overall status, exit code, profile, and timestamp.
 2. Hosts that did not complete (exit 3), separately from hosts that completed with findings.
 3. Prioritized findings: fail, then warn. For each: check id, host, summary, and the remediation string from the tool.
-4. Drift since the previous baseline: accounts, groups, authorized keys, hosts, cron, systemd, kernel modules, SUID, login accounting.
-5. Threat-intel hits, with the indicator id and which advisory it came from.
-6. Cross-check notes from Lynis, LSMS, and Docker Bench, only when you actually compared them. Gaps, not a second full report.
-7. What the operator should do today. Leave changes for the operator. Do not apply them yourself.
+4. Drift since the previous baseline: accounts, groups, authorized keys, hosts, cron, systemd, kernel modules, SUID, login accounting, and GitHub repository visibility. Call out any private repository that is now public before other drift.
+5. GitHub secret indicators, if that module ran. Quote the check id, repository, commit SHA, path, pattern name, and the redacted prefix from the report. Do not reconstruct or repeat the secret.
+6. Threat-intel hits, with the indicator id and which advisory it came from.
+7. Cross-check notes from Lynis, LSMS, and Docker Bench, only when you actually compared them. Gaps, not a second full report.
+8. What the operator should do today. Leave changes for the operator. Do not apply them yourself. A leaked credential means revoke and rotate, not reuse.
 
 If the user asked for delivery, send that summary to the destination they named. Do not attach raw auth logs, full web logs, or private keys.

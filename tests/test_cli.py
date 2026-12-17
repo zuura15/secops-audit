@@ -38,6 +38,8 @@ class CliTests(unittest.TestCase):
         ids = {item["id"] for item in payload["checks"]}
         self.assertIn("persist.passwd", ids)
         self.assertIn("intel.web_signatures", ids)
+        self.assertIn("github.visibility", ids)
+        self.assertIn("github.secrets", ids)
         self.assertEqual(_run(["--help"])[0], 0)
         self.assertEqual(_run(["--version"])[0], 0)
         self.assertEqual(_run(["--only", "not-a-module"])[0], 3)

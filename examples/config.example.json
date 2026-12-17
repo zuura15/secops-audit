@@ -87,6 +87,22 @@
     "disk_paths": ["/"],
     "suid_paths": ["/bin", "/sbin", "/usr/bin", "/usr/sbin"]
   },
+  "github_repos": {
+    "owners": ["example-org"],
+    "scan_authenticated_user": false,
+    "lookback_hours": 48,
+    "max_repos": 100,
+    "max_commits_per_repo": 30,
+    "ignore_repos": [],
+    "extra_patterns": [
+      {
+        "id": "example-marker",
+        "pattern": "EXAMPLE-SECRET-MARKER-[A-Z0-9]{8}",
+        "severity": "high",
+        "description": "Placeholder pattern that does not match a real credential"
+      }
+    ]
+  },
   "modules": {
     "docker": {"enabled": true}
   }

@@ -76,6 +76,7 @@ The `secops-audit` file at the repo root is a wrapper around `python3 -m secops_
 | `web_logs_abuse` | Caddy JSON, Nginx/Apache combined, JSONL: error spikes, probes, top clients |
 | `origin_exposure` | Direct origin HTTP/TLS, certificate lifetime, expected-closed ports |
 | `system_hygiene` | Pending updates, reboot flag, disk, inodes, memory, SUID/SGID drift |
+| `github_repos` | Visibility drift and redacted secret checks for public and private GitHub repositories |
 | `threat_intel` | The JSON feed against packages, processes, listeners, addresses, and logs |
 
 ### `ssh_auth`
@@ -196,6 +197,19 @@ Security updates pending warn. Other pending updates are info. Reboot-required w
 
 No feed skips every intel check (exit 0). A feed that fails to parse is exit 3 from the CLI. Package or listener tools missing skip that one check rather than passing it. `version_below` is exclusive. See `examples/threat-intel.example.json`.
 
+### `github_repos`
+
+| Check | Profile | Notes |
+| --- | --- | --- |
+| `github.visibility` | standard | A private or internal repository that becomes public fails (critical when it was private). A new public repository warns. The first `--state-dir` run only records the baseline. |
+| `github.secrets` | standard | Recent commit diffs and added `.env`, `.pem`, `.key`, `id_rsa`, and `id_ed25519` files. Matches are redacted to four characters plus `...[REDACTED]`. |
+
+Both checks skip when `github_repos.owners` is empty and `scan_authenticated_user` is false, and when neither `gh` nor `GITHUB_TOKEN` is available. That skip does not change the exit code. The token is read from the environment or from `gh`'s own login. It is not a config field, it is not written into reports, and it is not copied into the SSH bundle.
+
+The client is read-only: `gh api` GET requests, or `urllib.request` GET requests with `Authorization: Bearer`. `gh` is used when it is installed and logged in. Otherwise `GITHUB_TOKEN` is used against `github_repos.api_url` (https only). The default lookback is 48 hours. When `--state-dir` already has a head SHA for a repository, later runs inspect commits after that SHA instead of repeating the whole window. `github_repos.extra_patterns` adds regular expressions, capped at 500 characters.
+
+Replace `example-org` in the example config before use. `.env.example` and `*.pub` filenames are ignored.
+
 ## Flags
 
 ```text
@@ -238,6 +252,7 @@ Top-level keys:
 | `web_logs` | `sources`, `window_hours`, `min_probe_count`, `extra_probe_regexes`, `ignore_probe_ids` |
 | `origin_exposure` | `timeout`, `origins`, `tls_hosts`, `port_probes` |
 | `system_hygiene` | `disk_paths`, `suid_paths` |
+| `github_repos` | `owners`, `scan_authenticated_user`, `lookback_hours`, `max_repos`, `max_commits_per_repo`, `ignore_repos`, `extra_patterns`, `api_url`, `timeout` |
 | `modules` | `modules.<name>.enabled: false` turns a module off unless `--only` names it |
 
 Threshold defaults: failed logins 20 per 24 hours, max auth tries 4, disk/inode/memory warn 90 fail 97, log window 24 hours, 4xx 50%, 5xx 5%, min requests 40, probe high count 50, TLS warn 14 days, TLS fail 3 days.
@@ -285,14 +300,14 @@ python3 -m secops_audit \
   --output ~/.local/state/secops-audit/morning.md
 ```
 
-The controller embeds the merged config and the threat-intel document in one Python script, pipes it to `ssh ... python3 -`, and re-renders the JSON that comes back. `--output` is local. `--state-dir` is on the target. `--sudo` uses `mktemp` and `sudo -n` because sudo would consume the script on stdin. `StrictHostKeyChecking` defaults to `accept-new`. The remote timeout defaults to 300 seconds. A bundled run refuses another `--target`, so a config `targets` list cannot recurse.
+The controller embeds the merged config and the threat-intel document in one Python script, pipes it to `ssh ... python3 -`, and re-renders the JSON that comes back. `--output` is local. `--state-dir` is on the target. `GITHUB_TOKEN` is not embedded. A remote GitHub scan uses `gh` or `GITHUB_TOKEN` on the target; running that module on the operator's machine is the usual setup. `--sudo` uses `mktemp` and `sudo -n` because sudo would consume the script on stdin. `StrictHostKeyChecking` defaults to `accept-new`. The remote timeout defaults to 300 seconds. A bundled run refuses another `--target`, so a config `targets` list cannot recurse.
 
 ## Read-only, zero-dependency design
 
 - Runtime dependencies: none. Packaging metadata does not install anything.
 - Commands are argument lists. Local subprocess calls do not set `shell=True`. `LC_ALL=C` is set for host commands.
 - Checks never write system files. They do not run `apt-get install`, `systemctl restart`, `ufw` changes, iptables or nft changes, or `docker rm` / `docker kill`.
-- Origin probes are the only checks that open sockets, and only when `origin_exposure` lists targets. SSH to a `--target` is separate and is how the controller reaches another machine.
+- Origin probes open sockets only when `origin_exposure` lists targets. The GitHub module sends HTTPS GET requests only when an owner or `scan_authenticated_user` is configured. SSH to a `--target` is how the controller reaches another machine.
 - Private keys are not read. `authorized_keys` is. `/etc/shadow` is not read.
 - Reports store fingerprints, paths, and short snippets. Not key blobs, not full query strings, not log bodies.
 - Missing tools (`ss`, `ufw`, `fail2ban-client`, `docker`, `journalctl`, `dpkg-query`, `apt-get`, `debsums`, `sshd`, `lsmod`) mark the related check `skipped`.

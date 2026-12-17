@@ -6,6 +6,7 @@ from typing import Any, Optional
 
 from secops_audit.checks.base import CheckModule
 from secops_audit.checks.docker_audit import DockerModule
+from secops_audit.checks.github_repos import GitHubReposModule
 from secops_audit.checks.hygiene import HygieneModule
 from secops_audit.checks.intrusion import IntrusionModule
 from secops_audit.checks.network import NetworkModule
@@ -30,6 +31,7 @@ def all_modules() -> list[CheckModule]:
         WebLogsModule(),
         OriginModule(),
         HygieneModule(),
+        GitHubReposModule(),
         ThreatModule(),
     ]
 
