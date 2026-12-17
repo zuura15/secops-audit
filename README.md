@@ -35,7 +35,7 @@ OpenAI, Anthropic, Google, Microsoft      origins, inventory
 1. **Earlier job.** An agent reads current vulnerabilities, CISA KEV, and lab advisories, then writes indicators to the threat-intel JSON. This CLI has no network fetch for that.
 2. **`--threat-intel`.** The later job passes that file in. Missing file is exit 3. No file at all skips the intel checks and exits 0 for those checks.
 3. **Audit.** `secops-audit` runs the modules below, read-only. `--state-dir` stores a per-host baseline so the next day can show drift. The first run initializes that baseline and says so.
-4. **Cross-check.** Lynis, LSMS, and Docker Bench are not dependencies and are not vendored. An agent may compare their check lists, and may run them only in a mode their own docs call non-mutating.
+4. **Cross-check.** Lynis, LSMS, and Docker Bench are not dependencies and are not vendored. An agent may compare their check lists, and may run them only in a mode their own docs call non-mutating. Names, licenses, and what each project informed are in [References & Prior Art](#references--prior-art).
 5. **Morning report.** Overall status first, then fail and warn findings with the remediation already on each check.
 
 A local dry run, with no config and no network:
@@ -321,6 +321,12 @@ python3 -m unittest discover -s tests -v
 ```
 
 `.github/workflows/ci.yml` runs that, plus `--list-checks`, on Python 3.9 through 3.13. No `pip install` step.
+
+## References & Prior Art
+
+`secops-audit` is an original zero-dependency Python 3 implementation. It is not a fork or a copy of Lynis, LSMS, Docker Bench for Security, or the other audit scripts listed in [`REFERENCES.md`](REFERENCES.md). Those projects were read for check categories: hardening, stateful drift, intrusion indicators, and container benchmarks. Their code stays in their own repositories. Lynis is GPL-3.0 and is not included here.
+
+[`REFERENCES.md`](REFERENCES.md) has the overview table, what each project covers, which ideas informed a module, and when to run one as an optional companion. GoAccess and Logwatch are log summaries. CrowdSec, osquery, and Wazuh/OSSEC are heavier continuous monitors. This CLI is the single read-only command that also covers reverse-SSH tunnels, reverse-proxy abuse, origin bypass, GitHub visibility and redacted secret checks, and a pluggable threat-intel file.
 
 ## License
 
