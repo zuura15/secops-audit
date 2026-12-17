@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "generated": "2026-01-01T00:00:00Z",
+  "source": "example-feed",
+  "description": "Placeholder indicators only. A daily agent replaces this file with advisories and IOCs. Do not commit a real feed.",
+  "indicators": {
+    "ips": [
+      {
+        "id": "EXAMPLE-IP-1",
+        "value": "203.0.113.66",
+        "severity": "high",
+        "description": "Example scanner address in the documentation range"
+      }
+    ],
+    "user_agents": [
+      {
+        "id": "EXAMPLE-UA-1",
+        "value": "ExampleBadScanner/1.0",
+        "severity": "medium",
+        "description": "Example scanner user agent"
+      }
+    ],
+    "url_regexes": [
+      {
+        "id": "EXAMPLE-URL-1",
+        "pattern": "(?i)/example-threat-probe(?:$|[/?])",
+        "severity": "high",
+        "description": "Example URL indicator that will not match ordinary traffic"
+      }
+    ],
+    "process_regexes": [
+      {
+        "id": "EXAMPLE-PROC-1",
+        "pattern": "(?i)\\bxmrig\\b",
+        "severity": "critical",
+        "description": "Example miner process name"
+      }
+    ],
+    "packages": [
+      {
+        "id": "EXAMPLE-PKG-1",
+        "name": "openssl",
+        "version_below": "0.0.0",
+        "severity": "high",
+        "description": "Example rule that does not match published OpenSSL versions"
+      }
+    ],
+    "ports": [
+      {
+        "id": "EXAMPLE-PORT-1",
+        "port": 65535,
+        "proto": "tcp",
+        "severity": "high",
+        "description": "Example suspicious listening port"
+      }
+    ],
+    "web_signatures": [
+      {
+        "id": "EXAMPLE-AI-1",
+        "pattern": "(?i)example-prompt-injection-marker",
+        "severity": "high",
+        "description": "Example agentic-AI probe marker"
+      }
+    ]
+  }
+}

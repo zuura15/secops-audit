@@ -1,0 +1,13 @@
+# Two-stage daily schedule for a dedicated audit user.
+# Paths are placeholders. Stage 1 is an agent or operator job that REWRITES the
+# threat-intel JSON. This CLI does not download advisories.
+#
+# Stage 1 — 05:00 local. Refresh ~/.local/state/secops-audit/threat-intel.json
+# from public advisories (see AGENT_PROMPT.md). No sample command is pinned
+# here because the refresh is whatever agent you pointed at that prompt.
+#
+# Stage 2 — 07:30 local. Read-only audit and morning report.
+30 7 * * * audit python3 /opt/secops-audit/secops-audit --config /etc/secops-audit/config.json --profile standard --state-dir /var/lib/secops-audit --threat-intel /var/lib/secops-audit/threat-intel.json --format markdown --output /var/lib/secops-audit/morning.md
+
+# MAILTO or a following agent step should deliver morning.md. The process exit
+# code is 0 pass, 1 warn, 2 fail, 3 runtime error.

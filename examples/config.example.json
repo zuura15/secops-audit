@@ -1,0 +1,93 @@
+{
+  "profile": "standard",
+  "format": "markdown",
+  "state_dir": "/var/lib/secops-audit",
+  "threat_intel": "/var/lib/secops-audit/threat-intel.json",
+  "targets": [],
+  "thresholds": {
+    "failed_logins": 20,
+    "failed_login_window_hours": 24,
+    "disk_used_pct_warn": 90,
+    "disk_used_pct_fail": 97,
+    "inode_used_pct_warn": 90,
+    "inode_used_pct_fail": 97,
+    "memory_used_pct_warn": 90,
+    "memory_used_pct_fail": 97,
+    "max_auth_tries": 4,
+    "log_window_hours": 24,
+    "log_max_bytes": 20000000,
+    "error_4xx_pct": 50,
+    "error_5xx_pct": 5,
+    "min_requests": 40,
+    "probe_high_count": 50,
+    "tls_min_days": 14,
+    "tls_crit_days": 3
+  },
+  "ssh_auth": {
+    "auth_log_paths": ["/var/log/auth.log", "/var/log/secure"],
+    "use_journal": true
+  },
+  "network_firewall": {
+    "expected_public_ports": [22, 80, 443],
+    "flag_unlisted_public": false,
+    "unexpected_ports": [23, 2323, 3389, 5900],
+    "reverse_tunnels": [
+      {"name": "example-db", "port": 15432, "bind": "127.0.0.1"}
+    ]
+  },
+  "web_logs": {
+    "window_hours": 24,
+    "min_probe_count": 1,
+    "ignore_probe_ids": [],
+    "sources": [
+      {
+        "name": "caddy-example",
+        "type": "caddy",
+        "path": "/var/log/caddy/access.log"
+      },
+      {
+        "name": "nginx-example",
+        "type": "nginx",
+        "path": "/var/log/nginx/access.log"
+      },
+      {
+        "name": "app-example",
+        "type": "jsonl",
+        "path": "/var/log/app/access.jsonl",
+        "fields": {
+          "ip": "client_ip",
+          "path": "path",
+          "status": "status",
+          "ua": "user_agent",
+          "time": "timestamp"
+        }
+      }
+    ]
+  },
+  "origin_exposure": {
+    "timeout": 5,
+    "origins": [
+      {
+        "name": "app",
+        "ip": "203.0.113.10",
+        "hostname": "app.example.com",
+        "http_port": 80,
+        "https_port": 443,
+        "expect_blocked": true
+      }
+    ],
+    "tls_hosts": [
+      {"host": "app.example.com", "port": 443, "min_days": 14}
+    ],
+    "port_probes": [
+      {"ip": "203.0.113.10", "ports": [3306, 5432], "expect_closed": true}
+    ]
+  },
+  "system_hygiene": {
+    "disk_paths": ["/"],
+    "suid_paths": ["/bin", "/sbin", "/usr/bin", "/usr/sbin"]
+  },
+  "modules": {
+    "docker": {"enabled": true}
+  }
+}

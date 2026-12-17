@@ -1,0 +1,42 @@
+# Example policy. Paths are placeholders. Copy to a gitignored local file
+# such as ~/.config/secops-audit/config.toml before adding real hosts.
+
+profile = "standard"
+format = "markdown"
+state_dir = "/var/lib/secops-audit"
+threat_intel = "/var/lib/secops-audit/threat-intel.json"
+
+[thresholds]
+failed_logins = 20
+failed_login_window_hours = 24
+disk_used_pct_warn = 90
+disk_used_pct_fail = 97
+max_auth_tries = 4
+log_window_hours = 24
+tls_min_days = 14
+tls_crit_days = 3
+
+[ssh_auth]
+use_journal = true
+auth_log_paths = ["/var/log/auth.log", "/var/log/secure"]
+
+[network_firewall]
+expected_public_ports = [22, 80, 443]
+flag_unlisted_public = false
+unexpected_ports = [23, 2323, 3389, 5900]
+reverse_tunnels = [
+  { name = "example-db", port = 15432, bind = "127.0.0.1" },
+]
+
+[web_logs]
+window_hours = 24
+min_probe_count = 1
+sources = [
+  { name = "caddy-example", type = "caddy", path = "/var/log/caddy/access.log" },
+]
+
+[origin_exposure]
+timeout = 5
+
+[modules.docker]
+enabled = true

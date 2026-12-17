@@ -1,0 +1,20 @@
+{
+  "hosts": [
+    {
+      "name": "edge-a",
+      "target": "audit@edge-a.example.com",
+      "port": 22,
+      "key": "/home/audit/.ssh/id_ed25519",
+      "jump": "jump@bastion.example.com",
+      "sudo": true,
+      "profile": "standard"
+    },
+    {
+      "name": "edge-b",
+      "target": "audit@edge-b.example.com",
+      "port": 2222,
+      "sudo": false,
+      "profile": "quick"
+    }
+  ]
+}
